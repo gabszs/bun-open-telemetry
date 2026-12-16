@@ -122,6 +122,7 @@ capacity scenarios and reproduction commands. Raw results are preserved in `arti
 
 ## Documentation
 
+- [Guide for AI agents](.github/AGENTS.md): project map and Bun instrumentation workflow.
 - [Telemetry configuration](packages/telemetry/README.md): SDK setup and environment variables.
 - [Results summary](docs/RESULTADOS.md): measured overhead and limitations, in Portuguese.
 - [Benchmark results](docs/BENCHMARKS.md): measurements, methodology and comparisons.
