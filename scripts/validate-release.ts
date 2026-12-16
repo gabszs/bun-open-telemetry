@@ -26,6 +26,11 @@ const registrySchema = z.object({
 	dependencies: z.record(z.string(), z.string()).default({}),
 	dist: z.object({ integrity: z.string(), tarball: z.url() }),
 });
+const readmeSchema = z.object({
+	name: z.string(),
+	readme: z.string().min(80),
+	readmeFilename: z.literal("README.md"),
+});
 for (const pkg of manifest.packages) {
 	let bytes: ArrayBuffer;
 	if (mode === "--registry") {
@@ -37,6 +42,27 @@ for (const pkg of manifest.packages) {
 		if (published.name !== pkg.name || published.dist.integrity !== pkg.integrity) {
 			throw new Error(`Published metadata mismatch: ${pkg.name}`);
 		}
+		const documentResponse = await fetch(
+			`https://registry.npmjs.org/${encodeURIComponent(pkg.name)}`,
+		);
+		if (!documentResponse.ok) throw new Error(`README metadata unavailable: ${pkg.name}`);
+		const document = readmeSchema.parse(await documentResponse.json());
+		const extract = Bun.spawn(["tar", "-xOf", pkg.tarball, "package/README.md"], {
+			stdout: "pipe",
+			stderr: "pipe",
+		});
+		const [expectedReadme, extractError, extractCode] = await Promise.all([
+			new Response(extract.stdout).text(),
+			new Response(extract.stderr).text(),
+			extract.exited,
+		]);
+		if (extractCode !== 0) throw new Error(`README extraction failed: ${extractError}`);
+		if (document.name !== pkg.name || document.readme !== expectedReadme) {
+			throw new Error(`Published README differs from tested tarball: ${pkg.name}`);
+		}
+		console.log(
+			`${pkg.name}: registry README matches tarball (${document.readme.length} characters)`,
+		);
 		for (const [name, version] of Object.entries(published.dependencies)) {
 			if (name === "@otel-bun/telemetry" || version.startsWith("workspace:")) {
 				throw new Error(`Private or workspace dependency published: ${pkg.name}`);
@@ -137,7 +163,13 @@ await Bun.write(
 			source: mode === "--registry" ? "npm-registry" : "local-tarballs",
 			consumer,
 			checkedAt: new Date().toISOString(),
-			checks: ["tarball-integrity", "isolated-install", "bundle-tests", "consumer-typecheck"],
+			checks: [
+				"tarball-integrity",
+				...(mode === "--registry" ? ["registry-readme-matches-tarball"] : []),
+				"isolated-install",
+				"bundle-tests",
+				"consumer-typecheck",
+			],
 			packages: manifest.packages,
 		},
 		null,

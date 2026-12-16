@@ -36,6 +36,7 @@ for Bun 1.4.5+, config types, README, license and explicit public exports.
 | Independent consumer TypeScript | Passed for all six public imports and typed bundle configuration |
 | Independent bundle tests | 4 passed, covering selection, opt-outs, config forwarding and correlated OTLP fetch spans |
 | Compose release override | Configuration validated |
+| Registry README contents | All six README fields exactly match the README included in their tested tarballs |
 | Public npm metadata and tarballs | All six latest versions, Apache license and SHA-512 integrity match the release manifest |
 | Public bundle dependency closure | All five native instrumentation dependencies pinned to 1.0.0; no private bootstrap dependency |
 | Independent npm installation | Passed without workspace links, file dependencies or tarball overrides |
@@ -81,3 +82,18 @@ consumer TypeScript and OTLP delivery checks all passed.
 These paths are local ignored artifacts. Reports do not replace the raw payloads or
 make them available in GitHub. Use [the publishing procedure](RELEASING.md) to reproduce the validation workflow.
 The public entry package is [@bun-open-telemetry/auto-instrumentations](https://www.npmjs.com/package/@bun-open-telemetry/auto-instrumentations).
+
+## README follow-up
+
+After reports that the Redis, fetch, runtime and bundle npm pages did not display
+the README, a new registry validation confirmed all six package documents contain
+the complete README and exactly match the tested tarball contents. The consumer
+typecheck and four bundle tests also passed again. Evidence is retained in
+`artifacts/release-validation/1.0.0/registry-readme-validation.log`.
+
+Automated npm page access was blocked with HTTP 403, and the browser automation
+host was unavailable, so webpage rendering could not be verified or repaired. A
+similar website/registry mismatch is documented in
+[npm/cli#9405](https://github.com/npm/cli/issues/9405); that report does not establish
+the cause of this particular rendering failure. No additional npm version was
+published for this follow-up.

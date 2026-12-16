@@ -89,9 +89,19 @@ bun run release:validate /absolute/path/to/manifest.json --registry
 ```
 
 This checks each latest version and license, downloads the published tarballs and
-compares SHA-512 integrity with the tested artifacts. It then installs all six packages
+compares SHA-512 integrity with the tested artifacts. It also compares the registry
+package document README with `package/README.md` extracted from the tested tarball. It then installs all six packages
 from npm in a fresh project without tarball overrides, verifies consumer types and
 checks OTLP delivery again. Evidence is saved as `registry-validation.json`. Wait for
 all versions to finish registry processing before running this check. Record
 what was verified, the runtime/platform and any limits in the release report.
 Stop only the release Compose project after validation; preserve its evidence files.
+
+## README rendering on npmjs.com
+
+A README present in both the tarball and the registry package document can still be
+missing from the npm website. A similar website/registry issue is documented in
+[npm/cli#9405](https://github.com/npm/cli/issues/9405). The CLI validation checks
+publication data; it cannot confirm the website rendered that content. Check the
+package page separately before claiming visual verification. Do not republish the
+same version or assume a new patch version will repair the website index.
