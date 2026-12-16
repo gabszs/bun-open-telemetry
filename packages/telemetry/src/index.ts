@@ -1,12 +1,12 @@
+import { BunFetchInstrumentation } from "@bun-open-telemetry/instrumentation-fetch";
+import { BunPgInstrumentation } from "@bun-open-telemetry/instrumentation-pg";
+import { BunRedisInstrumentation } from "@bun-open-telemetry/instrumentation-redis";
+import { BunRuntimeInstrumentation } from "@bun-open-telemetry/instrumentation-runtime-bun";
+import { BunS3Instrumentation } from "@bun-open-telemetry/instrumentation-s3";
 import { HostMetrics } from "@opentelemetry/host-metrics";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import { BunFetchInstrumentation } from "@otel-bun/bun-instrumentation-fetch";
-import { BunPgInstrumentation } from "@otel-bun/bun-instrumentation-pg";
-import { BunRedisInstrumentation } from "@otel-bun/bun-instrumentation-redis";
-import { BunRuntimeInstrumentation } from "@otel-bun/bun-instrumentation-runtime";
-import { BunS3Instrumentation } from "@otel-bun/bun-instrumentation-s3";
 
 import type { TelemetrySettings } from "./env";
 

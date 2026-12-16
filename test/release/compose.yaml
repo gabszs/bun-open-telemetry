@@ -1,0 +1,25 @@
+services:
+    collector:
+        volumes:
+            - ${RELEASE_ARTIFACT_DIR:?Set a fresh release evidence directory}:/artifacts
+    server:
+        environment:
+            OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+            OTEL_EXPORTER_OTLP_PROTOCOL: http/json
+            OTEL_TRACES_EXPORTER: otlp
+            OTEL_METRICS_EXPORTER: otlp
+            OTEL_LOGS_EXPORTER: otlp,console
+            OTEL_SDK_DISABLED: "false"
+            OTEL_INSTRUMENTATION_PG_ENABLED: "true"
+            OTEL_INSTRUMENTATION_REDIS_ENABLED: "true"
+            OTEL_INSTRUMENTATION_S3_ENABLED: "true"
+            OTEL_INSTRUMENTATION_FETCH_ENABLED: "true"
+            OTEL_INSTRUMENTATION_RUNTIME_ENABLED: "true"
+            OTEL_INSTRUMENTATION_HTTP_ENABLED: "true"
+            OTEL_INSTRUMENTATION_HOST_ENABLED: "true"
+            OTEL_METRIC_EXPORT_INTERVAL: "1000"
+        volumes:
+            - ${RELEASE_ARTIFACT_DIR:?Set a fresh release evidence directory}:/artifacts
+    test:
+        volumes:
+            - ${RELEASE_ARTIFACT_DIR:?Set a fresh release evidence directory}:/artifacts

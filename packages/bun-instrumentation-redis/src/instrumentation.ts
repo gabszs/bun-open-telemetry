@@ -25,8 +25,8 @@ import type {
 import { WRAP_SYMBOL } from "./types";
 import { getCachedRedisAttributes } from "./utils";
 
-const PACKAGE_NAME = "@otel-bun/bun-instrumentation-redis";
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_NAME = "@bun-open-telemetry/instrumentation-redis";
+const PACKAGE_VERSION = "1.0.0";
 
 // bun-types declares Bun as a non-optional global namespace, but in non-Bun
 // environments it won't exist. This local declaration shadows the global one

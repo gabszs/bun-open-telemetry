@@ -1,0 +1,66 @@
+{
+	"name": "@bun-open-telemetry/auto-instrumentations",
+	"version": "1.0.0",
+	"description": "Native Bun OpenTelemetry instrumentation bundle for NodeSDK",
+	"keywords": [
+		"auto-instrumentation",
+		"bun",
+		"instrumentation",
+		"observability",
+		"opentelemetry"
+	],
+	"homepage": "https://github.com/gabszs/bun-open-telemetry/tree/main/packages/auto-instrumentations#readme",
+	"bugs": {
+		"url": "https://github.com/gabszs/bun-open-telemetry/issues"
+	},
+	"license": "Apache-2.0",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gabszs/bun-open-telemetry.git",
+		"directory": "packages/auto-instrumentations"
+	},
+	"files": [
+		"src",
+		"README.md",
+		"LICENSE"
+	],
+	"type": "module",
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": {
+			"types": "./src/index.ts",
+			"import": "./src/index.ts",
+			"default": "./src/index.ts"
+		}
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "bun test ./test"
+	},
+	"dependencies": {
+		"@bun-open-telemetry/instrumentation-fetch": "1.0.0",
+		"@bun-open-telemetry/instrumentation-pg": "1.0.0",
+		"@bun-open-telemetry/instrumentation-redis": "1.0.0",
+		"@bun-open-telemetry/instrumentation-runtime-bun": "1.0.0",
+		"@bun-open-telemetry/instrumentation-s3": "1.0.0",
+		"@opentelemetry/instrumentation": "0.301.2"
+	},
+	"devDependencies": {
+		"@opentelemetry/api": "^1.10.0",
+		"@opentelemetry/sdk-node": "0.301.2",
+		"@types/bun": "1.4.5",
+		"typescript": "7.0.2",
+		"zod": "^4.6.7"
+	},
+	"peerDependencies": {
+		"@opentelemetry/api": "^1.10.0"
+	},
+	"engines": {
+		"bun": ">=1.4.5"
+	}
+}

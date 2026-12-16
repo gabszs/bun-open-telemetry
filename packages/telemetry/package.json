@@ -13,6 +13,11 @@
 		"lint:check": "oxfmt --config ../../oxfmt.config.mjs --check . && oxlint --config ../../oxlint.config.mjs ."
 	},
 	"dependencies": {
+		"@bun-open-telemetry/instrumentation-fetch": "workspace:*",
+		"@bun-open-telemetry/instrumentation-pg": "workspace:*",
+		"@bun-open-telemetry/instrumentation-redis": "workspace:*",
+		"@bun-open-telemetry/instrumentation-runtime-bun": "workspace:*",
+		"@bun-open-telemetry/instrumentation-s3": "workspace:*",
 		"@opentelemetry/api": "^1.10.0",
 		"@opentelemetry/exporter-metrics-otlp-grpc": "0.301.2",
 		"@opentelemetry/exporter-metrics-otlp-http": "0.301.2",
@@ -22,11 +27,6 @@
 		"@opentelemetry/resources": "^3.1.1",
 		"@opentelemetry/sdk-metrics": "^3.1.1",
 		"@opentelemetry/sdk-node": "0.301.2",
-		"@otel-bun/bun-instrumentation-fetch": "workspace:*",
-		"@otel-bun/bun-instrumentation-pg": "workspace:*",
-		"@otel-bun/bun-instrumentation-redis": "workspace:*",
-		"@otel-bun/bun-instrumentation-runtime": "workspace:*",
-		"@otel-bun/bun-instrumentation-s3": "workspace:*",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {

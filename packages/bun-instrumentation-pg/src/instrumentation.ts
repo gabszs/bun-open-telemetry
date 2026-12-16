@@ -24,8 +24,8 @@ import {
 	parseNormalizedOperationName,
 } from "./utils";
 
-const PACKAGE_NAME = "@otel-bun/bun-instrumentation-pg";
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_NAME = "@bun-open-telemetry/instrumentation-pg";
+const PACKAGE_VERSION = "1.0.0";
 
 declare const Bun: BunModuleExports | undefined;
 

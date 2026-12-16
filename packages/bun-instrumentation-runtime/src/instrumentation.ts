@@ -27,8 +27,8 @@ import { safeCpuUsage, safeHeapStats, safeMemoryUsage } from "./utils";
 
 type EventLoopHistogram = ReturnType<typeof monitorEventLoopDelay>;
 
-const PACKAGE_NAME = "@otel-bun/bun-instrumentation-runtime";
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_NAME = "@bun-open-telemetry/instrumentation-runtime-bun";
+const PACKAGE_VERSION = "1.0.0";
 
 export class BunRuntimeInstrumentation extends InstrumentationBase {
 	private _loopDelay?: EventLoopHistogram;

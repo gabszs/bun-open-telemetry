@@ -9,14 +9,17 @@
 	"scripts": {
 		"dev": "docker compose up --build",
 		"typecheck": "tsc --noEmit",
-		"test": "bun test packages/telemetry/test test",
+		"test": "bun test packages/auto-instrumentations/test packages/telemetry/test test",
 		"test:linux": "docker compose run --rm test",
 		"bench": "bun test/benchmark/run.ts",
 		"bench:micro": "docker compose run --rm micro",
 		"profiles": "docker compose --profile profiling up -d profiler",
-		"lint:check": "oxlint --config oxlint.config.mjs packages apps test && oxfmt --config oxfmt.config.mjs --check packages apps test",
+		"lint:check": "oxlint --config oxlint.config.mjs packages apps test scripts && oxfmt --config oxfmt.config.mjs --check packages apps test scripts",
 		"bench:profiles": "bun test/benchmark/profiles.ts",
-		"bench:report": "bun test/benchmark/analyze.ts && bun test/benchmark/profileSummary.ts"
+		"bench:report": "bun test/benchmark/analyze.ts && bun test/benchmark/profileSummary.ts",
+		"test:unit": "bun test packages/auto-instrumentations/test packages/telemetry/test test/lifecycle.test.ts",
+		"release:pack": "bun scripts/pack-release.ts",
+		"release:validate": "bun scripts/validate-release.ts"
 	},
 	"dependencies": {
 		"@opentelemetry/api": "^1.10.0",
@@ -24,6 +27,7 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@bun-open-telemetry/auto-instrumentations": "workspace:*",
 		"@types/bun": "1.4.5",
 		"@types/node": "^26.6.5",
 		"oxfmt": "^0.80.0",

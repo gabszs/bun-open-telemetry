@@ -1,7 +1,7 @@
 # OpenTelemetry fetch instrumentation for Bun
 
 Instruments **HTTP client spans, W3C propagation, URL sanitization and errors** using `globalThis.fetch`. This package is part of the
-[OTel Bun workspace](../../README.md) and uses the OpenTelemetry instrumentation API.
+[OTel Bun workspace](https://github.com/gabszs/bun-open-telemetry/blob/main/README.md) and uses the OpenTelemetry instrumentation API.
 
 ## Supported versions
 
@@ -11,12 +11,15 @@ validation; Node's similarly named APIs do not imply native Bun compatibility.
 
 ## Installation and registration
 
-This is a source workspace package. Copy its directory into a Bun workspace and install
-its declared dependencies. No published npm package is assumed.
+Install with Bun (native TypeScript entry points; Bun 1.4.5+):
+
+```sh
+bun add @bun-open-telemetry/instrumentation-fetch @opentelemetry/api @opentelemetry/sdk-node
+```
 
 ```ts
+import { BunFetchInstrumentation } from "@bun-open-telemetry/instrumentation-fetch";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import { BunFetchInstrumentation } from "@otel-bun/bun-instrumentation-fetch";
 const sdk = new NodeSDK({
 	instrumentations: [new BunFetchInstrumentation()],
 });
@@ -29,9 +32,9 @@ Preload this module **before** constructing clients:
 bun --preload ./otel.ts ./server.ts
 ```
 
-For an environment-driven setup and consistent shutdown, use
-[`@otel-bun/telemetry`](../telemetry/README.md). All standard exporters, resources and
-sampling are configured through the SDK rather than hardcoded in this package.
+To register all five native Bun instrumentations, use
+[`@bun-open-telemetry/auto-instrumentations`](https://github.com/gabszs/bun-open-telemetry/tree/main/packages/auto-instrumentations).
+Configure exporters, sampling and shutdown on your OpenTelemetry SDK.
 
 ## Configuration
 
@@ -66,6 +69,10 @@ docker compose run --rm test
 ```
 
 The integration test exercises real PostgreSQL/Redis/S3/HTTP services and verifies
-exported collector payloads and trace correlation. See [BENCHMARKS.md](../../docs/BENCHMARKS.md)
+exported collector payloads and trace correlation. See [BENCHMARKS.md](https://github.com/gabszs/bun-open-telemetry/blob/main/docs/BENCHMARKS.md)
 for measured overhead, reproducible micro/macro commands, profiles and limitations.
 Performance numbers are specific to the measured workload and collection settings.
+
+## License
+
+Apache-2.0. See LICENSE.

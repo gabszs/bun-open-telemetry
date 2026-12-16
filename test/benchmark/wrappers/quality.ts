@@ -131,7 +131,7 @@ const withoutDetail = (operations: typeof before.operations) =>
 	operations
 		.map((operation) => {
 			const attributes = z.record(z.string(), value).parse(operation.attributes);
-			if (operation.scope.endsWith("bun-instrumentation-redis")) {
+			if (operation.scope.endsWith("instrumentation-redis")) {
 				delete attributes["db.query.text"];
 				delete attributes["db.stored_procedure.name"];
 			}

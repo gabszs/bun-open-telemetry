@@ -13,7 +13,7 @@ for (const [jscEnabled, spacesEnabled] of [
    import {MetricReader,MeterProvider} from "@opentelemetry/sdk-metrics";
    const original=jsc.heapStats;let calls=0;let last: ReturnType<typeof jsc.heapStats> | undefined;
    const spy=spyOn(jsc,"heapStats").mockImplementation(()=>{calls++;last=original();return last;});
-   const {BunRuntimeInstrumentation}=await import("@otel-bun/bun-instrumentation-runtime");
+   const {BunRuntimeInstrumentation}=await import("@bun-open-telemetry/instrumentation-runtime-bun");
    class Reader extends MetricReader {constructor(){super();}async onForceFlush(){} async onShutdown(){}}
    const reader=new Reader();const provider=new MeterProvider({readers:[reader]});
    const runtime=new BunRuntimeInstrumentation({collectJscHeap:${jscEnabled},collectHeapSpaces:${spacesEnabled},collectProcessMemory:false,collectEventLoopDelay:false,collectCpuUsage:false});

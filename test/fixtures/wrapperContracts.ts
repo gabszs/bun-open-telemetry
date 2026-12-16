@@ -150,7 +150,7 @@ redis.close();
 await sdk.shutdown();
 manualRedis?.disable();
 collector.stop(true);
-const redisSpans = records.filter((span) => span.scope.endsWith("bun-instrumentation-redis"));
+const redisSpans = records.filter((span) => span.scope.endsWith("instrumentation-redis"));
 const attr = (span: (typeof records)[number], name: string) =>
 	span.attributes.find((attribute) => attribute.key === name)?.value.stringValue;
 if (!redisSpans.some((span) => span.name === "GET")) throw new Error("Redis GET span missing");
@@ -165,15 +165,11 @@ if (luaSpans.length !== 2) throw new Error("Lua span coverage missing");
 for (const span of luaSpans)
 	if (Boolean(attr(span, "db.stored_procedure.name")) !== captureLua)
 		throw new Error("Lua flag not applied");
-if (
-	!records.some(
-		(span) => span.scope.endsWith("bun-instrumentation-pg") && span.status?.code === 2,
-	)
-)
+if (!records.some((span) => span.scope.endsWith("instrumentation-pg") && span.status?.code === 2))
 	throw new Error("SQL exception span missing");
 if (
 	!records.some(
-		(span) => span.scope.endsWith("bun-instrumentation-s3") && span.name === "S3.PutObject",
+		(span) => span.scope.endsWith("instrumentation-s3") && span.name === "S3.PutObject",
 	)
 )
 	throw new Error("S3 streaming span missing");

@@ -18,8 +18,8 @@ import type { FetchInput, FetchInstrumentationConfig, WrappedFetchFunction } fro
 
 import { WRAP_SYMBOL, toError } from "./types";
 
-const PACKAGE_NAME = "@otel-bun/bun-instrumentation-fetch";
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_NAME = "@bun-open-telemetry/instrumentation-fetch";
+const PACKAGE_VERSION = "1.0.0";
 
 const DEFAULT_IGNORE_PATTERNS = [
 	/:4318(?:\/|$)/u,

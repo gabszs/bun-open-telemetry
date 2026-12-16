@@ -9,7 +9,7 @@ test("runtime metrics respect disabled state and resume after re-enable", async 
 	const fixture = `
  import {metrics} from "@opentelemetry/api";
  import {z} from "zod";
- import {BunRuntimeInstrumentation} from "@otel-bun/bun-instrumentation-runtime";
+ import {BunRuntimeInstrumentation} from "@bun-open-telemetry/instrumentation-runtime-bun";
  import {createTelemetry} from "./src/index.ts";
  import {telemetryEnvSchema} from "./src/env.ts";
  const collector=Bun.serve({port:0,fetch:async request=>{const body=z.object({resourceMetrics:z.array(z.object({scopeMetrics:z.array(z.object({metrics:z.array(z.object({name:z.string(),gauge:z.object({dataPoints:z.array(z.unknown())}).optional()}))}))}))}).parse(await request.json());

@@ -29,8 +29,8 @@ import {
 	getCachedS3ConnectionAttributes,
 } from "./utils";
 
-const PACKAGE_NAME = "@otel-bun/bun-instrumentation-s3";
-const PACKAGE_VERSION = "0.1.0";
+const PACKAGE_NAME = "@bun-open-telemetry/instrumentation-s3";
+const PACKAGE_VERSION = "1.0.0";
 
 declare const Bun: PatchableBunScope | undefined;
 

@@ -90,7 +90,7 @@ services:
     image: otel-bun-lab:local
     profiles: [tools]
     working_dir: /app
-    command: [bun, test, packages/telemetry/test, test]
+    command: [bun, test, packages/auto-instrumentations/test, packages/telemetry/test, test]
     environment:
       BASE_URL: http://server:3000
     volumes: [./artifacts:/artifacts, ./test:/app/test:ro]

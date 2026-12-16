@@ -11,6 +11,15 @@ async function request(path: string, method = "GET", body?: unknown) {
 		body: body ? JSON.stringify(body) : undefined,
 	});
 }
+
+async function completedCollectorLines(path: string): Promise<string[]> {
+	const text = await Bun.file(path).text();
+	// The collector appends while tests read. Only the trailing unfinished record is deferred.
+	return text
+		.slice(0, text.lastIndexOf("\n") + 1)
+		.split("\n")
+		.filter(Boolean);
+}
 test("CRUD, cache miss/hit and invalidation use real services", async () => {
 	const created = await request("/items", "POST", { name: "integration" });
 	expect(created.status).toBe(201);
@@ -51,7 +60,6 @@ test("SQL errors remain errors and logger emits", async () => {
 });
 
 test("collector receives every instrumentation, correlated child spans, metrics and logs", async () => {
-	const { readFile } = await import("node:fs/promises");
 	expect((await request("/bench/mixed", "POST")).ok).toBe(true);
 	expect((await request("/logs", "POST")).ok).toBe(true);
 	await Bun.sleep(3500);
@@ -71,7 +79,7 @@ test("collector receives every instrumentation, correlated child spans, metrics 
 			}),
 		),
 	});
-	const traceLines = (await readFile("/artifacts/traces.jsonl", "utf-8")).trim().split("\n");
+	const traceLines = await completedCollectorLines("/artifacts/traces.jsonl");
 	const scopes = traceLines.flatMap((line) =>
 		traceSchema
 			.parse(JSON.parse(line))
@@ -81,7 +89,7 @@ test("collector receives every instrumentation, correlated child spans, metrics 
 		expect(
 			scopes.some(
 				(scope) =>
-					scope.scope.name === `@otel-bun/bun-instrumentation-${name}` &&
+					scope.scope.name === `@bun-open-telemetry/instrumentation-${name}` &&
 					scope.spans.length > 0,
 			),
 		).toBe(true);
@@ -95,7 +103,7 @@ test("collector receives every instrumentation, correlated child spans, metrics 
 				spans.some(
 					(span) =>
 						span.traceId === parent.traceId &&
-						span.scope === `@otel-bun/bun-instrumentation-${name}` &&
+						span.scope === `@bun-open-telemetry/instrumentation-${name}` &&
 						span.parentSpanId,
 				),
 			),
@@ -127,7 +135,7 @@ test("collector receives every instrumentation, correlated child spans, metrics 
 			}),
 		),
 	});
-	const metricLines = (await readFile("/artifacts/metrics.jsonl", "utf-8")).trim().split("\n");
+	const metricLines = await completedCollectorLines("/artifacts/metrics.jsonl");
 	const exportedMetrics = metricLines.flatMap((line) =>
 		metricSchema
 			.parse(JSON.parse(line))
@@ -144,6 +152,6 @@ test("collector receives every instrumentation, correlated child spans, metrics 
 				),
 		),
 	).toBe(true);
-	const logText = await readFile("/artifacts/logs.jsonl", "utf-8");
+	const logText = (await completedCollectorLines("/artifacts/logs.jsonl")).join("\n");
 	expect(logText).toContain("example-log");
 }, 15000);
