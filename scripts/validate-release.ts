@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 const root = new URL("../", import.meta.url).pathname;
-const [manifestPath] = z.tuple([z.string().min(1)]).parse(process.argv.slice(2));
+const [manifestPath, mode] = z
+	.tuple([z.string().min(1), z.literal("--registry").optional()])
+	.parse(process.argv.slice(2));
 const manifest = z
 	.object({
 		version: z.literal("1.0.0"),
@@ -17,15 +19,53 @@ const manifest = z
 	})
 	.parse(await Bun.file(manifestPath).json());
 const consumer = `${Bun.env.TMPDIR ?? "/tmp"}/bun-open-telemetry-release-${crypto.randomUUID()}`;
+const registrySchema = z.object({
+	name: z.string(),
+	version: z.literal("1.0.0"),
+	license: z.literal("Apache-2.0"),
+	dependencies: z.record(z.string(), z.string()).default({}),
+	dist: z.object({ integrity: z.string(), tarball: z.url() }),
+});
 for (const pkg of manifest.packages) {
-	const digest = new Bun.CryptoHasher("sha512")
-		.update(await Bun.file(pkg.tarball).arrayBuffer())
-		.digest("base64");
+	let bytes: ArrayBuffer;
+	if (mode === "--registry") {
+		const response = await fetch(
+			`https://registry.npmjs.org/${encodeURIComponent(pkg.name)}/latest`,
+		);
+		if (!response.ok) throw new Error(`Registry returned ${response.status}: ${pkg.name}`);
+		const published = registrySchema.parse(await response.json());
+		if (published.name !== pkg.name || published.dist.integrity !== pkg.integrity) {
+			throw new Error(`Published metadata mismatch: ${pkg.name}`);
+		}
+		for (const [name, version] of Object.entries(published.dependencies)) {
+			if (name === "@otel-bun/telemetry" || version.startsWith("workspace:")) {
+				throw new Error(`Private or workspace dependency published: ${pkg.name}`);
+			}
+		}
+		if (pkg.name === "@bun-open-telemetry/auto-instrumentations") {
+			for (const dependency of manifest.packages.filter((entry) => entry.name !== pkg.name)) {
+				if (published.dependencies[dependency.name] !== manifest.version) {
+					throw new Error(`Bundle dependency mismatch: ${dependency.name}`);
+				}
+			}
+		}
+		const tarball = await fetch(published.dist.tarball);
+		if (!tarball.ok) throw new Error(`Tarball download failed: ${pkg.name}`);
+		bytes = await tarball.arrayBuffer();
+	} else {
+		bytes = await Bun.file(pkg.tarball).arrayBuffer();
+	}
+	const digest = new Bun.CryptoHasher("sha512").update(bytes).digest("base64");
 	if (`sha512-${digest}` !== pkg.integrity) throw new Error(`Integrity mismatch: ${pkg.name}`);
+	console.log(`${pkg.name}@${manifest.version}: integrity verified (${mode ?? "tarball"})`);
 }
 const overrides = Object.fromEntries(
 	manifest.packages.map((pkg) => [pkg.name, `file:${pkg.tarball}`]),
 );
+const dependencies =
+	mode === "--registry"
+		? Object.fromEntries(manifest.packages.map((pkg) => [pkg.name, manifest.version]))
+		: overrides;
 await Bun.write(
 	`${consumer}/package.json`,
 	JSON.stringify({
@@ -33,12 +73,12 @@ await Bun.write(
 		private: true,
 		type: "module",
 		dependencies: {
-			...overrides,
+			...dependencies,
 			"@opentelemetry/api": "^1.10.0",
 			"@opentelemetry/sdk-node": "0.301.2",
 			zod: "^4.6.7",
 		},
-		overrides,
+		...(mode === "--registry" ? {} : { overrides }),
 		devDependencies: { "@types/bun": "1.4.5", typescript: "7.0.2" },
 	}),
 );
@@ -85,12 +125,16 @@ for (const cmd of [
 	if ((await child.exited) !== 0)
 		throw new Error(`Consumer verification failed: ${cmd.join(" ")}`);
 }
-const evidence = new URL("consumer-validation.json", Bun.pathToFileURL(manifestPath));
+const evidence = new URL(
+	mode === "--registry" ? "registry-validation.json" : "consumer-validation.json",
+	Bun.pathToFileURL(manifestPath),
+);
 await Bun.write(
 	evidence,
 	JSON.stringify(
 		{
 			version: manifest.version,
+			source: mode === "--registry" ? "npm-registry" : "local-tarballs",
 			consumer,
 			checkedAt: new Date().toISOString(),
 			checks: ["tarball-integrity", "isolated-install", "bundle-tests", "consumer-typecheck"],
@@ -100,4 +144,4 @@ await Bun.write(
 		2,
 	),
 );
-console.log(`Independent tarball consumer: ${consumer}`);
+console.log(`Independent ${mode === "--registry" ? "registry" : "tarball"} consumer: ${consumer}`);

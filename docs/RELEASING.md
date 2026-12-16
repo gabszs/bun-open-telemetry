@@ -82,8 +82,16 @@ Publish the bundle after the five dependencies. If publishing is interrupted,
 check registry state before retrying; published version numbers cannot be reused.
 Authentication may require the account's interactive 2FA flow.
 
-After publication, verify all six versions and integrity values against the saved
-manifest, then install the bundle from npm in a fresh Bun project without workspace
-links or tarball overrides. Verify consumer types and OTLP delivery again. Record
+After publication, run the same validator against the public registry:
+
+```sh
+bun run release:validate /absolute/path/to/manifest.json --registry
+```
+
+This checks each latest version and license, downloads the published tarballs and
+compares SHA-512 integrity with the tested artifacts. It then installs all six packages
+from npm in a fresh project without tarball overrides, verifies consumer types and
+checks OTLP delivery again. Evidence is saved as `registry-validation.json`. Wait for
+all versions to finish registry processing before running this check. Record
 what was verified, the runtime/platform and any limits in the release report.
 Stop only the release Compose project after validation; preserve its evidence files.
