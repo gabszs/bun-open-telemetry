@@ -1,0 +1,136 @@
+name: otel-bun-lab
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: lab
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U lab]
+      interval: 2s
+      retries: 30
+    mem_limit: 768m
+  redis:
+    image: redis:7.4-alpine
+    command: [redis-server, --save, '', --appendonly, 'no']
+    mem_limit: 256m
+  s3:
+    image: chrislusf/seaweedfs:3.93
+    command: [server, -dir=/data, -ip=s3, -filer, -s3, -s3.port=9000, -s3.config=/etc/seaweedfs/s3.json, -master.volumeSizeLimitMB=64, -volume.max=64]
+    environment:
+      GOMEMLIMIT: 512MiB
+    volumes:
+      - s3-data:/data
+      - ./infra/s3.json:/etc/seaweedfs/s3.json:ro
+    mem_limit: 768m
+  s3-init:
+    image: otel-bun-lab:local
+    working_dir: /app
+    command: [bun, /infra/initS3.ts]
+    volumes: [./infra:/infra:ro]
+    depends_on: [s3]
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    user: '0:0'
+    command: [--config=/etc/collector.yaml]
+    volumes:
+      - ./infra/collector.yaml:/etc/collector.yaml:ro
+      - ./artifacts:/artifacts
+    mem_limit: 512m
+  upstream:
+    image: otel-bun-lab:local
+    working_dir: /app
+    command: [bun, apps/upstream/index.ts]
+    cpus: 1
+    mem_limit: 256m
+  server:
+    env_file:
+      - path: .env
+        required: false
+    image: otel-bun-lab:local
+    build: .
+    environment: &otel
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://collector:4318}
+      OTEL_EXPORTER_OTLP_PROTOCOL: ${OTEL_EXPORTER_OTLP_PROTOCOL:-http/json}
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-otlp}
+      OTEL_METRICS_EXPORTER: ${OTEL_METRICS_EXPORTER:-otlp}
+      OTEL_LOGS_EXPORTER: ${OTEL_LOGS_EXPORTER:-otlp,console}
+      OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
+      OTEL_INSTRUMENTATION_PG_ENABLED: ${OTEL_INSTRUMENTATION_PG_ENABLED:-true}
+      OTEL_INSTRUMENTATION_REDIS_ENABLED: ${OTEL_INSTRUMENTATION_REDIS_ENABLED:-true}
+      OTEL_INSTRUMENTATION_S3_ENABLED: ${OTEL_INSTRUMENTATION_S3_ENABLED:-true}
+      OTEL_INSTRUMENTATION_FETCH_ENABLED: ${OTEL_INSTRUMENTATION_FETCH_ENABLED:-true}
+      OTEL_INSTRUMENTATION_RUNTIME_ENABLED: ${OTEL_INSTRUMENTATION_RUNTIME_ENABLED:-true}
+      OTEL_INSTRUMENTATION_HTTP_ENABLED: ${OTEL_INSTRUMENTATION_HTTP_ENABLED:-true}
+      OTEL_INSTRUMENTATION_HOST_ENABLED: ${OTEL_INSTRUMENTATION_HOST_ENABLED:-true}
+      OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-1000}
+      OTEL_BSP_SCHEDULE_DELAY: ${OTEL_BSP_SCHEDULE_DELAY:-200}
+      OTEL_BSP_MAX_QUEUE_SIZE: ${OTEL_BSP_MAX_QUEUE_SIZE:-65536}
+      OTEL_BSP_MAX_EXPORT_BATCH_SIZE: ${OTEL_BSP_MAX_EXPORT_BATCH_SIZE:-4096}
+      OTEL_BLRP_SCHEDULE_DELAY: ${OTEL_BLRP_SCHEDULE_DELAY:-1000}
+      OTEL_NODE_RESOURCE_DETECTORS: ${OTEL_NODE_RESOURCE_DETECTORS:-env,host,os}
+    ports: ['127.0.0.1:3100:3000']
+    cpus: 2
+    mem_limit: 1g
+    logging:
+      driver: local
+      options:
+        max-size: 20m
+        max-file: '3'
+    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro, ./test:/app/test:ro]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+      s3-init: {condition: service_completed_successfully}
+      collector: {condition: service_started}
+      upstream: {condition: service_started}
+  test:
+    image: otel-bun-lab:local
+    profiles: [tools]
+    working_dir: /app
+    command: [bun, test, packages/telemetry/test, test]
+    environment:
+      BASE_URL: http://server:3000
+    volumes: [./artifacts:/artifacts, ./test:/app/test:ro]
+    depends_on: [server]
+  load:
+    image: otel-bun-lab:local
+    profiles: [tools]
+    working_dir: /app
+    command: [bun, bench/load.ts]
+    environment:
+      BASE_URL: http://server:3000
+    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro]
+  micro:
+    env_file:
+      - path: .env
+        required: false
+    image: otel-bun-lab:local
+    profiles: [tools]
+    working_dir: /app
+    command: [bun, bench/micro.ts]
+    environment:
+      <<: *otel
+      OTEL_SERVICE_NAME: otel-bun-micro
+    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro, ./test:/app/test:ro]
+    depends_on: [postgres,redis,s3-init,upstream,collector]
+  profiler:
+    image: otel/opentelemetry-collector-ebpf-profiler:0.166.0
+    profiles: [profiling]
+    privileged: true
+    pid: host
+    user: '0:0'
+    command: [--config=/etc/profiler.yaml, --feature-gates=+service.profilesSupport]
+    volumes:
+      - ./infra/profiler.yaml:/etc/profiler.yaml:ro
+      - ./artifacts:/artifacts
+      - /sys/kernel/debug:/sys/kernel/debug
+      - /sys/kernel/tracing:/sys/kernel/tracing
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - /proc:/proc:ro
+    mem_limit: 768m
+
+volumes:
+  s3-data:

@@ -1,0 +1,12 @@
+services:
+    postgres:
+        volumes: !reset []
+        tmpfs: [/var/lib/postgresql/data]
+    collector:
+        volumes:
+            - ./collector.yaml:/etc/collector.yaml:ro
+            - ../../artifacts/capacity-loglog-fastdb:/artifacts
+    load:
+        volumes:
+            - ../..:/lab:ro
+            - ../../artifacts/capacity-loglog-fastdb:/artifacts

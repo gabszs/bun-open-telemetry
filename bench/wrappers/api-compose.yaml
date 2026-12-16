@@ -1,0 +1,25 @@
+services:
+    postgres:
+        volumes: !reset []
+        tmpfs: [/var/lib/postgresql/data]
+    collector:
+        volumes:
+            - ./collector.yaml:/etc/collector.yaml:ro
+            - ../../artifacts/wrappers/api:/artifacts
+    api:
+        cpus: ${API_CPUS:-1}
+        mem_limit: ${API_MEMORY:-1g}
+        memswap_limit: ${API_MEMORY:-1g}
+        volumes:
+            - ${WRAPPER_API_SOURCE:-/root/loglog-wrappers-baseline}:/app:ro
+        environment:
+            OTEL_INSTRUMENTATION_REDIS_CAPTURE_STATEMENT: ${REDIS_STATEMENT:-true}
+            OTEL_INSTRUMENTATION_REDIS_CAPTURE_LUA_SCRIPT: ${REDIS_LUA:-true}
+            OTEL_INSTRUMENTATION_BETTER_AUTH_ENABLED: "true"
+    agents:
+        volumes:
+            - /root/loglog-wrappers-baseline:/app:ro
+    load:
+        volumes:
+            - ../..:/lab:ro
+            - ../../artifacts/wrappers/api:/artifacts

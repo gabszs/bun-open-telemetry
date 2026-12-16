@@ -1,0 +1,15 @@
+services:
+    postgres:
+        volumes: !reset []
+        tmpfs: [/var/lib/postgresql/data]
+    collector:
+        volumes:
+            - ./collector.yaml:/etc/collector.yaml:ro
+            - ../../artifacts/optimization:/artifacts
+    api:
+        environment:
+            OTEL_INSTRUMENTATION_BETTER_AUTH_ENABLED: ${AUTH_SPANS:-true}
+    load:
+        volumes:
+            - ../..:/lab:ro
+            - ../../artifacts/optimization:/artifacts

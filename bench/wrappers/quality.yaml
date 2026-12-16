@@ -1,0 +1,5 @@
+services:
+    collector:
+        volumes:
+            - ./infra/collector.yaml:/etc/collector.yaml:ro
+            - ${WRAPPERS_ARTIFACTS}:/artifacts

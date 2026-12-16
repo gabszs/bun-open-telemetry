@@ -1,0 +1,13 @@
+receivers:
+  profiling:
+    samples_per_second: 97
+    reporter_interval: 5s
+    monitor_interval: 2s
+exporters:
+  file:
+    path: /artifacts/short-ablation/ebpf.jsonl
+service:
+  pipelines:
+    profiles:
+      receivers: [profiling]
+      exporters: [file]

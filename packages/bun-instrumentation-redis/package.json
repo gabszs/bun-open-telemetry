@@ -1,0 +1,27 @@
+{
+	"name": "@otel-bun/bun-instrumentation-redis",
+	"version": "0.1.0",
+	"description": "OpenTelemetry Bun Redis instrumentation",
+	"main": "src/index.ts",
+	"types": "src/index.ts",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"build": "tsc",
+		"lint": "oxlint --config ../../oxlint.config.mjs --fix . && oxfmt --config ../../oxfmt.config.mjs --write .",
+		"lint:check": "oxfmt --config ../../oxfmt.config.mjs --check . && oxlint --config ../../oxlint.config.mjs ."
+	},
+	"dependencies": {
+		"@opentelemetry/instrumentation": "0.301.2",
+		"@opentelemetry/redis-common": "0.39.0",
+		"@opentelemetry/semantic-conventions": "1.45.0"
+	},
+	"devDependencies": {
+		"@opentelemetry/api": "^1.10.0",
+		"@types/node": "^26.6.5",
+		"bun-types": "1.4.5",
+		"typescript": "7.0.2"
+	},
+	"peerDependencies": {
+		"@opentelemetry/api": "^1.10.0"
+	}
+}

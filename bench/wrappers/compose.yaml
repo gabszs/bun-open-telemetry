@@ -1,0 +1,24 @@
+services:
+    server:
+        image: ${WRAPPERS_IMAGE:-otel-bun-wrappers:after}
+        volumes:
+            - ${WRAPPERS_ARTIFACTS:-./artifacts/wrappers}:/artifacts
+        environment:
+            OTEL_TRACES_SAMPLER: always_on
+            OTEL_INSTRUMENTATION_REDIS_CAPTURE_STATEMENT: ${REDIS_STATEMENT:-true}
+            OTEL_INSTRUMENTATION_REDIS_CAPTURE_LUA_SCRIPT: ${REDIS_LUA:-true}
+    collector:
+        volumes:
+            - ./infra/collector-benchmark.yaml:/etc/collector.yaml:ro
+            - ${WRAPPERS_ARTIFACTS:-./artifacts/wrappers}:/artifacts
+    upstream:
+        image: otel-bun-wrappers:before
+    s3-init:
+        image: otel-bun-wrappers:before
+    test:
+        image: otel-bun-wrappers:after
+        volumes:
+            - ${WRAPPERS_ARTIFACTS:-./artifacts/wrappers}:/artifacts
+    profiler:
+        volumes:
+            - ${WRAPPERS_ARTIFACTS:-./artifacts/wrappers}:/artifacts

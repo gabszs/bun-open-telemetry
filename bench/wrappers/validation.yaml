@@ -1,0 +1,11 @@
+services:
+    collector:
+        volumes:
+            - ./infra/collector.yaml:/etc/collector.yaml:ro
+            - ${WRAPPER_VALIDATION_ARTIFACTS:-./artifacts/wrappers/validation/services}:/artifacts
+    server:
+        volumes:
+            - ${WRAPPER_VALIDATION_ARTIFACTS:-./artifacts/wrappers/validation/services}:/artifacts
+    test:
+        volumes:
+            - ${WRAPPER_VALIDATION_ARTIFACTS:-./artifacts/wrappers/validation/services}:/artifacts
