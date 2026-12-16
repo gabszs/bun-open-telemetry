@@ -117,7 +117,7 @@ with 16 concurrent mixed requests, 5 s warmup and 65 s measured per phase. All *
 measured requests** completed without HTTP errors. Sampling was always-on and metrics
 exported every 60,000 ms. No Bun CPU/heap profiling was enabled.
 
-`bench/verifyShortAblation.ts` verified one unique periodic metric timestamp inside each
+`test/benchmark/verifyShortAblation.ts` verified one unique periodic metric timestamp inside each
 instrumented measurement window, heap census/space points present only in heap-on phases,
 no SDK diagnostic warnings/errors in the measured windows, and no running profiler in
 monitored eBPF-off windows. Observer CPU is reported separately from server CPU. The source,
@@ -192,7 +192,7 @@ uses real SQL on tmpfs, with normal PostgreSQL settings. Neither represents dura
 production storage performance.
 
 See [OPTIMIZATION.md](OPTIMIZATION.md) for the short actual-API comparison and
-`bench/optimization/verify.ts` for payload-level checks of collection timestamps and
+`test/benchmark/optimization/verify.ts` for payload-level checks of collection timestamps and
 shared heap values. Raw measurements are kept in `artifacts/optimization/results.jsonl`.
 
 The subsequent full Loglog server run completed **12 passing / 3 failing tests**

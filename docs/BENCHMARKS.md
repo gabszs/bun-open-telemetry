@@ -14,7 +14,7 @@ Collector decodes real OTLP and sends to nop during benchmarks, avoiding artific
 
 ## Macro
 
-![Mixed workload overhead](docs/mixed-overhead.svg)
+![Mixed workload overhead](mixed-overhead.svg)
 
 | Variant | Workload | Concurrency | n | req/s | req/s min–max | p99 ms | CPU µs/request | CPU Δ % | Throughput loss % | RSS MiB | RSS Δ MiB | Heap MiB |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

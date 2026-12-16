@@ -29,7 +29,7 @@ Runtime exports metrics rather than spans and is outside this trace-only compari
 
 Original OTLP exports are in `artifacts/cloud-better-auth/with-better-auth.otlp.json` and
 `without-better-auth.otlp.json`. `cloud-evidence.json` records IDs, counts, steps and links;
-`bench/cloud-examples/verify.ts` validates retrieved spans and equal native-operation
+`test/benchmark/cloud-examples/verify.ts` validates retrieved spans and equal native-operation
 counts. The `*-cloud-trace.json` files preserve the Tempo responses. Cloud ingestion adds its own sampling metadata. These are examples, not
 performance measurements: do not infer latency savings from one trace per variant.
 

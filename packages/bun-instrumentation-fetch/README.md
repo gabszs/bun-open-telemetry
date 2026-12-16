@@ -66,6 +66,6 @@ docker compose run --rm test
 ```
 
 The integration test exercises real PostgreSQL/Redis/S3/HTTP services and verifies
-exported collector payloads and trace correlation. See [BENCHMARKS.md](../../BENCHMARKS.md)
+exported collector payloads and trace correlation. See [BENCHMARKS.md](../../docs/BENCHMARKS.md)
 for measured overhead, reproducible micro/macro commands, profiles and limitations.
 Performance numbers are specific to the measured workload and collection settings.
