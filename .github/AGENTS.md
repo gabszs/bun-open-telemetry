@@ -37,23 +37,44 @@ explicitamente no contexto.
 1. Identifique os entry points e comandos de inicialização de cada processo: API, workers e tarefas.
 2. Confira a versão do Bun, os clientes realmente usados e a existência de um SDK OpenTelemetry ou preload anterior.
 3. Identifique o transporte OTLP, endpoints, autenticação e sinais necessários a partir da configuração da aplicação. Mantenha segredos fora do código e dos relatórios.
-4. Escolha o bootstrap compartilhado abaixo ou integre as classes ao SDK já existente.
-5. Confira os manifests. Estes pacotes são fontes de um workspace; a existência dos nomes `@otel-bun/*` não comprova publicação no npm.
+4. Use o agregador público com seu NodeSDK ou integre as classes ao SDK já existente.
+5. Confira os manifests e a versão no npm. Os seis pacotes públicos usam `@bun-open-telemetry/*`; `@otel-bun/telemetry` é privado e não deve ser publicado.
 
 O laboratório fixa Bun 1.4.5 em Linux x86_64; consulte `package.json` e `bun.lock`
 para o conjunto de versões do projeto. Outras versões e plataformas precisam de
 validação. Instrumentações de clientes Node não implicam cobertura das APIs nativas do Bun.
 
-### Disponibilizar os pacotes
+### Usar os pacotes públicos
 
-Ao integrar em outro workspace Bun, copie os diretórios necessários de `packages/`,
-preserve os nomes dos manifests e inclua esses diretórios nos `workspaces` da aplicação.
-Se usar `@otel-bun/telemetry`, inclua também os cinco pacotes de instrumentação que ele
-importa e declare `@otel-bun/telemetry` como `workspace:*` no pacote consumidor.
-Execute `bun install` no workspace de destino. Consulte o
-[guia de configuração](../packages/telemetry/README.md) e os manifests para dependências.
+```sh
+bun add @bun-open-telemetry/auto-instrumentations @opentelemetry/api @opentelemetry/sdk-node
+```
 
-### Bootstrap compartilhado
+```ts
+// otel.ts: executar com bun --preload ./otel.ts ./server.ts
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { getBunAutoInstrumentations } from "@bun-open-telemetry/auto-instrumentations";
+
+const sdk = new NodeSDK({
+    instrumentations: [getBunAutoInstrumentations({
+        "@bun-open-telemetry/instrumentation-redis": { captureStatement: false },
+    })],
+});
+sdk.start();
+// Integrar await sdk.shutdown() ao encerramento da aplicação.
+```
+
+O agregador exporta também o tipo `BunAutoInstrumentationsConfig`. Use nomes completos
+dos pacotes como chaves. Todas as cinco instrumentações vêm habilitadas;
+`enabled: false` omite a instrumentação correspondente. O agregador não cria SDK,
+exporters ou handlers de sinais e não lê os flags customizados do laboratório.
+Os pacotes individuais também podem ser instalados separadamente.
+Veja o [guia do agregador](../packages/auto-instrumentations/README.md).
+
+### Bootstrap privado do laboratório
+
+O exemplo abaixo é interno a este workspace. Não instrua consumidores npm a instalar
+`@otel-bun/telemetry`. Ao modificar esse bootstrap, preserve `private: true` no manifest.
 
 Crie um módulo sem imports de clientes ou do servidor da aplicação:
 
@@ -159,7 +180,7 @@ Para mudanças neste repositório, execute a partir da raiz:
 bun install --frozen-lockfile
 bun run typecheck
 bun run lint:check
-bun test packages/telemetry/test test/lifecycle.test.ts
+bun run test:unit
 ```
 
 Para integração, suba os serviços reais com `docker compose up -d --build` e execute

@@ -33,22 +33,40 @@ Compose network. Credentials in the example are local lab fixtures. PostgreSQL u
 | `packages/bun-instrumentation-runtime` | Heap, process, CPU and event-loop metrics        | `bun:jsc`, process, perf hooks |
 | `packages/telemetry`                   | Env schema, SDK and instrumentation setup        | OpenTelemetry NodeSDK          |
 
-These are source workspace packages, not a claim of published npm releases. To reuse them,
-copy the desired package directories into a Bun workspace, keep the local workspace dependencies,
-then `bun install`. Public package entry points export the instrumentation class, config types
-and semantic-convention helpers. The generic SDK configuration is documented in
-[packages/telemetry/README.md](packages/telemetry/README.md).
+The public npm packages use the `@bun-open-telemetry` scope:
+
+- `@bun-open-telemetry/auto-instrumentations`
+- `@bun-open-telemetry/instrumentation-pg`
+- `@bun-open-telemetry/instrumentation-redis`
+- `@bun-open-telemetry/instrumentation-s3`
+- `@bun-open-telemetry/instrumentation-fetch`
+- `@bun-open-telemetry/instrumentation-runtime-bun`
+
+Requires Bun 1.4.5+. Packages expose native TypeScript sources.
+`packages/telemetry` is a private bootstrap for the reference server and tests; it is not published.
+
+```sh
+bun add @bun-open-telemetry/auto-instrumentations @opentelemetry/api @opentelemetry/sdk-node
+```
 
 ```ts
-// otel.ts, preloaded before any clients are created
-import { startTelemetry } from "@otel-bun/telemetry";
-import { telemetryEnvSchema } from "@otel-bun/telemetry/env";
-startTelemetry(telemetryEnvSchema("my-service").parse(process.env));
+// otel.ts: preload before application imports and client creation
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { getBunAutoInstrumentations } from "@bun-open-telemetry/auto-instrumentations";
+
+const sdk = new NodeSDK({
+    instrumentations: [getBunAutoInstrumentations()],
+});
+sdk.start();
+// Call await sdk.shutdown() from your application's shutdown handler.
 ```
 
 ```sh
-bun --preload ./otel.ts ./server.ts
+OTEL_SERVICE_NAME=my-service OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
+  bun --preload ./otel.ts ./server.ts
 ```
+
+See the [bundle guide](packages/auto-instrumentations/README.md) for typed options and opt-outs.
 
 For manual registration, construct a class such as `new BunPgInstrumentation(config)`
 and supply it to `new NodeSDK({ instrumentations: [...] })`. Do this before constructing
@@ -56,6 +74,10 @@ SQL, Redis or S3 clients. Existing clients and previously saved references are n
 to be patched. Use one registration per process.
 
 ## Defaults and configuration
+
+This section describes the private reference-server bootstrap. Public packages accept
+constructor options; the bundle accepts per-package config. Custom workspace
+`OTEL_INSTRUMENTATION_*` variables are translated only by the private bootstrap.
 
 ```env
 OTEL_TRACES_EXPORTER=otlp
@@ -113,7 +135,7 @@ per-item span-name cardinality. Control and health endpoints are excluded from H
 ```sh
 bun run typecheck
 bun run lint:check
-bun test packages/telemetry/test
+bun run test:unit
 docker compose run --rm test
 ```
 
@@ -127,6 +149,7 @@ capacity scenarios and reproduction commands. Raw results are preserved in `arti
 - [Results summary](docs/RESULTADOS.md): measured overhead and limitations, in Portuguese.
 - [Benchmark results](docs/BENCHMARKS.md): measurements, methodology and comparisons.
 - [Validation](docs/VALIDATION.md): test commands and recorded outcomes.
+- [Publishing](docs/RELEASING.md): package validation and npm release procedure.
 - [API capacity](docs/CAPACITY-SUMMARY.md): capacity results and backend constraints.
 - [Wrapper caches](docs/WRAPPER-CACHES.md): cache behavior and Redis controls.
 
@@ -136,3 +159,7 @@ capacity scenarios and reproduction commands. Raw results are preserved in `arti
 - [OTel instrumentation packages](https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages)
 - [OTel eBPF profiler](https://github.com/open-telemetry/opentelemetry-ebpf-profiler)
 - [Bun JavaScriptCore diagnostics](https://bun.sh/docs/runtime/jsc)
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
