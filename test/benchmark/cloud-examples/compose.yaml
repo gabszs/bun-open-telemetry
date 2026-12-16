@@ -1,0 +1,21 @@
+services:
+    postgres:
+        volumes: !reset []
+        tmpfs: [/var/lib/postgresql/data]
+    collector:
+        volumes:
+            - ../cloud-examples/collector.yaml:/etc/collector.yaml:ro
+            - ../../../artifacts/cloud-better-auth:/artifacts
+    api:
+        environment:
+            OTEL_SDK_DISABLED: ${LAB_SDK_DISABLED:-false}
+            OTEL_INSTRUMENTATION_BETTER_AUTH_ENABLED: ${AUTH_SPANS:-true}
+            OTEL_SERVICE_NAME: loglog-better-auth-example
+            OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=lab,comparison.better_auth.enabled=${AUTH_SPANS:-true}
+            OTEL_METRICS_EXPORTER: none
+            OTEL_LOGS_EXPORTER: none
+            OTEL_BSP_SCHEDULE_DELAY: "200"
+    load:
+        volumes:
+            - ../../..:/lab:ro
+            - ../../../artifacts/cloud-better-auth:/artifacts

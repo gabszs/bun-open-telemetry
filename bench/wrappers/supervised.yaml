@@ -1,3 +1,0 @@
-services:
-    server:
-        command: [bun, /app/bench/supervisor.ts]

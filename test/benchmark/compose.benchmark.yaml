@@ -1,0 +1,7 @@
+services:
+    collector:
+        volumes:
+            - ./infra/collector-benchmark.yaml:/etc/collector.yaml:ro
+            - ./artifacts:/artifacts
+    server:
+        command: [bun, /app/test/benchmark/supervisor.ts]

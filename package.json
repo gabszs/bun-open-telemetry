@@ -11,12 +11,12 @@
 		"typecheck": "tsc --noEmit",
 		"test": "bun test packages/telemetry/test test",
 		"test:linux": "docker compose run --rm test",
-		"bench": "bun bench/run.ts",
+		"bench": "bun test/benchmark/run.ts",
 		"bench:micro": "docker compose run --rm micro",
 		"profiles": "docker compose --profile profiling up -d profiler",
-		"lint:check": "oxlint --config oxlint.config.mjs packages apps bench test && oxfmt --config oxfmt.config.mjs --check packages apps bench test",
-		"bench:profiles": "bun bench/profiles.ts",
-		"bench:report": "bun bench/analyze.ts && bun bench/profileSummary.ts"
+		"lint:check": "oxlint --config oxlint.config.mjs packages apps test && oxfmt --config oxfmt.config.mjs --check packages apps test",
+		"bench:profiles": "bun test/benchmark/profiles.ts",
+		"bench:report": "bun test/benchmark/analyze.ts && bun test/benchmark/profileSummary.ts"
 	},
 	"dependencies": {
 		"@opentelemetry/api": "^1.10.0",

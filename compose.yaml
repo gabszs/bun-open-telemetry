@@ -79,7 +79,7 @@ services:
       options:
         max-size: 20m
         max-file: '3'
-    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro, ./test:/app/test:ro]
+    volumes: [./artifacts:/artifacts, ./test:/app/test:ro]
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_started}
@@ -99,10 +99,10 @@ services:
     image: otel-bun-lab:local
     profiles: [tools]
     working_dir: /app
-    command: [bun, bench/load.ts]
+    command: [bun, test/benchmark/load.ts]
     environment:
       BASE_URL: http://server:3000
-    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro]
+    volumes: [./artifacts:/artifacts, ./test:/app/test:ro]
   micro:
     env_file:
       - path: .env
@@ -110,11 +110,11 @@ services:
     image: otel-bun-lab:local
     profiles: [tools]
     working_dir: /app
-    command: [bun, bench/micro.ts]
+    command: [bun, test/benchmark/micro.ts]
     environment:
       <<: *otel
       OTEL_SERVICE_NAME: otel-bun-micro
-    volumes: [./artifacts:/artifacts, ./bench:/app/bench:ro, ./test:/app/test:ro]
+    volumes: [./artifacts:/artifacts, ./test:/app/test:ro]
     depends_on: [postgres,redis,s3-init,upstream,collector]
   profiler:
     image: otel/opentelemetry-collector-ebpf-profiler:0.166.0

@@ -1,0 +1,97 @@
+name: loglog-capacity
+services:
+    postgres:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_USER: capacity
+            POSTGRES_PASSWORD: capacity
+            POSTGRES_DB: capacity
+        volumes: [capacity-db:/var/lib/postgresql/data]
+        cpus: 2
+        mem_limit: 1g
+        healthcheck:
+            test: [CMD-SHELL, pg_isready -U capacity]
+            interval: 2s
+            retries: 30
+    redis:
+        image: redis:7-alpine
+        command: [redis-server, --save, "", --appendonly, "no"]
+        cpus: 1
+        mem_limit: 256m
+    collector:
+        image: otel/opentelemetry-collector-contrib:0.166.0
+        user: "0:0"
+        command: [--config=/etc/collector.yaml]
+        volumes:
+            - ./collector.yaml:/etc/collector.yaml:ro
+            - ../../../artifacts/capacity-loglog:/artifacts
+        cpus: 1
+        mem_limit: 512m
+    api:
+        image: oven/bun:1.4.5
+        working_dir: /app/apps/server
+        command: [bun, --preload, ./src/otel.ts, ./src/index.ts]
+        volumes:
+            - ${CAPACITY_SOURCE:-/root/loglog-capacity}:/app:ro
+        environment:
+            NODE_ENV: production
+            HOSTNAME: http://api:5051
+            WEB_BASE_URL: http://capacity.local
+            CORS_ORIGIN: http://capacity.local
+            API_PORT: "5051"
+            AUTH_SECRET: capacity-lab-only-secret-not-for-production-0123456789
+            DATABASE_URL: postgresql://capacity:capacity@postgres:5432/capacity
+            REDIS_URL: redis://redis:6379
+            AGENTS_URL: http://agents:5053
+            RATE_LIMIT_ENABLED: "false"
+            ENABLE_OPEN_API: "false"
+            OTEL_SERVICE_NAME: loglog-capacity-api
+            OTEL_LOG_LEVEL: warn
+            OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+            OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+            OTEL_TRACES_EXPORTER: otlp
+            OTEL_METRICS_EXPORTER: otlp
+            OTEL_LOGS_EXPORTER: otlp,console
+            OTEL_TRACES_SAMPLER: always_on
+            OTEL_METRIC_EXPORT_INTERVAL: "60000"
+            OTEL_INSTRUMENTATION_RUNTIME_COLLECT_JSC_HEAP: "true"
+            OTEL_INSTRUMENTATION_RUNTIME_COLLECT_HEAP_SPACES: "true"
+            OTEL_NODE_RESOURCE_DETECTORS: env,host,os
+        ports: ["127.0.0.1:3200:5051"]
+        cpus: 1
+        mem_limit: 1g
+        memswap_limit: 1g
+        logging:
+            driver: local
+            options: { max-size: 10m, max-file: "2" }
+        depends_on:
+            postgres: { condition: service_healthy }
+            redis: { condition: service_started }
+            collector: { condition: service_started }
+    agents:
+        image: oven/bun:1.4.5
+        working_dir: /app/apps/agents
+        command: [bun, src/index.ts]
+        volumes:
+            - ${CAPACITY_SOURCE:-/root/loglog-capacity}:/app:ro
+        environment:
+            NODE_ENV: production
+            AGENTS_PORT: "5053"
+            SERVER_URL: http://api:5051
+            CORS_ORIGIN: http://capacity.local
+            DATABASE_URL: postgresql://capacity:capacity@postgres:5432/capacity
+            OTEL_SDK_DISABLED: "true"
+        cpus: 1
+        mem_limit: 768m
+        depends_on:
+            postgres: { condition: service_healthy }
+    load:
+        image: oven/bun:1.4.5
+        profiles: [tools]
+        working_dir: /lab
+        command: [sleep, infinity]
+        volumes:
+            - ../../..:/lab:ro
+            - ../../../artifacts/capacity-loglog:/artifacts
+volumes:
+    capacity-db:
